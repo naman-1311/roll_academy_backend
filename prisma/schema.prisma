@@ -1,0 +1,86 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "darwin-arm64"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String
+  role          String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  gymId         String
+  gymName       String?
+  gym           Gym      @relation(fields: [gymId], references: [id])
+
+  videos        Video[]   @relation("UploadedBy")
+  subscriptions Subscription[]
+}
+
+model Gym {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  users         User[]
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                String   @id @default(cuid())
+  userId            String?
+  gymId             String
+  razorpayOrderId   String   @unique
+  razorpayPaymentId String?
+  status            String   @default("PENDING")
+  createdAt         DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+  gym  Gym   @relation(fields: [gymId], references: [id])
+}
+
+model Video {
+  id           String           @id @default(cuid())
+  title        String
+  description  String?
+  url          String
+  thumbnail    String?
+  visibility   VideoVisibility @default(PRIVATE)
+
+  uploadedById String?
+  uploadedBy   User? @relation("UploadedBy", fields: [uploadedById], references: [id])
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String         @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  fileUrl   String?
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+}
+
+enum VideoVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  CLOSED
+}
