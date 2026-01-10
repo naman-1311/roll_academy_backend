@@ -12,6 +12,10 @@ export async function POST(req: Request) {
     const description = formData.get("description") as string;
     const visibility = (formData.get("visibility") as string) || "PRIVATE";
     const uploadedById = formData.get("uploadedById") as string | null;
+    const gymId = formData.get("gymId") as string | null;
+    const targetedId = formData.get("targetedId") as string | null;
+
+    console.log("📹 Uploading video:", { title, gymId, targetedId, uploadedById });
 
     if (!file) {
       return new NextResponse("No file uploaded", { status: 400 });
@@ -42,10 +46,13 @@ export async function POST(req: Request) {
         description: description || "",
         visibility: visibility === "PUBLIC" ? "PUBLIC" : "PRIVATE",
         url,
+        gymId: gymId || undefined,
+        targetedId: targetedId || undefined,
         uploadedById: uploadedById || undefined,
       },
     });
 
+    console.log("✅ Video created:", video.id);
     return NextResponse.json(video);
   } catch (error) {
     console.error("UPLOAD ERROR:", error);

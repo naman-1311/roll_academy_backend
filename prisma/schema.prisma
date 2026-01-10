@@ -22,8 +22,9 @@ model User {
   gymName       String?
   gym           Gym      @relation(fields: [gymId], references: [id])
 
-  videos        Video[]   @relation("UploadedBy")
-  subscriptions Subscription[]
+  videos          Video[]   @relation("UploadedBy")
+  targetedVideos  Video[]   @relation("TargetedUser")
+  subscriptions   Subscription[]
 }
 
 model Gym {
@@ -32,6 +33,7 @@ model Gym {
   createdAt DateTime @default(now())
 
   users         User[]
+  videos        Video[]
   subscriptions Subscription[]
 }
 
@@ -56,6 +58,15 @@ model Video {
   thumbnail    String?
   visibility   VideoVisibility @default(PRIVATE)
 
+  // Gym association
+  gymId        String?
+  gym          Gym? @relation(fields: [gymId], references: [id])
+
+  // Target user (who the video is assigned to)
+  targetedId   String?
+  targetedUser User? @relation("TargetedUser", fields: [targetedId], references: [id])
+
+  // Legacy field - keeping for backward compatibility
   uploadedById String?
   uploadedBy   User? @relation("UploadedBy", fields: [uploadedById], references: [id])
 

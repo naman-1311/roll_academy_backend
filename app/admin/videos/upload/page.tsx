@@ -59,7 +59,7 @@ export default function UploadPage() {
   // Fetch users when gym is selected
   useEffect(() => {
     async function fetchUsers() {
-      if (!selectedGymName) {
+      if (!selectedGymId) {
         setUsers([]);
         setSelectedUserId("");
         return;
@@ -67,8 +67,8 @@ export default function UploadPage() {
 
       try {
         setLoadingUsers(true);
-        console.log("Fetching users for gym:", selectedGymName);
-        const res = await fetch(`/api/admin/users/by-gym?gymName=${encodeURIComponent(selectedGymName)}`);
+        console.log("Fetching users for gymId:", selectedGymId);
+        const res = await fetch(`/api/admin/users/by-gym?gymId=${selectedGymId}`);
         if (!res.ok) {
           const errorText = await res.text();
           console.error("API error:", errorText);
@@ -87,7 +87,7 @@ export default function UploadPage() {
       }
     }
     fetchUsers();
-  }, [selectedGymName]);
+  }, [selectedGymId]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -112,7 +112,9 @@ export default function UploadPage() {
       formData.append("title", trimmedTitle);
       formData.append("description", description);
       formData.append("visibility", visibility);
-      formData.append("uploadedById", selectedUserId);
+      formData.append("gymId", selectedGymId);
+      formData.append("targetedId", selectedUserId);
+      formData.append("uploadedById", selectedUserId); // Keep for backward compatibility
 
       const res = await fetch("/api/videos/upload", {
         method: "POST",
